@@ -23,6 +23,16 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'ContactPage', name
     </div>
     <div class="form"><ContactForm variant="general" id="form-contacto" /></div>
   </section>
+  <script is:inline>
+    // Llegada desde /planes/ con ?motivo=diagnostico: deja la consulta preparada.
+    (function () {
+      if (new URLSearchParams(location.search).get('motivo') !== 'diagnostico') return;
+      var sel = document.getElementById('form-contacto-servicio');
+      var msg = document.getElementById('form-contacto-mensaje');
+      if (sel) { var o = document.createElement('option'); o.textContent = 'Diagnóstico sin cargo'; o.selected = true; sel.insertBefore(o, sel.firstChild); }
+      if (msg && !msg.value) msg.value = 'Quiero el diagnóstico sin cargo de mi presencia digital. Mi empresa vende…';
+    })();
+  </script>
 </Base>
 <style>
   .wrap { display: grid; gap: var(--s-8); padding-block: clamp(2.5rem, 2rem + 4vw, 6rem) var(--section); }

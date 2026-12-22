@@ -1,0 +1,203 @@
+---
+import Base from '../layouts/Base.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { PLANS, PLAN_GROUPS, MODULES } from '../data/plans';
+import { SITE } from '../data/site';
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'OfferCatalog',
+    name: 'Planes de marketing digital — Digital Tie',
+    url: new URL('/planes/', Astro.site).href,
+    itemListElement: PLANS.map((p, i) => ({
+      '@type': 'Offer',
+      position: i + 1,
+      itemOffered: { '@type': 'Service', name: `Plan ${p.name}`, description: p.result, provider: { '@type': 'Organization', name: 'Digital Tie' } },
+    })),
+  },
+];
+---
+<Base
+  title="Planes — Tu departamento de marketing digital externo"
+  description="Cuatro planes mensuales de marketing digital para pymes: contenido, pauta en Meta y Google, tablero de resultados y producción audiovisual. Cotización a medida."
+  breadcrumbs={[{ name: 'Planes', href: '/planes/' }]}
+  schema={schema}
+>
+  <section class="intro container" aria-labelledby="planes-title">
+    <p class="label">Planes · Tu departamento de marketing externo</p>
+    <h1 class="display" id="planes-title">Tu partner <span class="nowrap">digital<span class="knot" aria-hidden="true"></span></span></h1>
+    <p class="lead tagline"><span class="nowrap">Confianza para delegar.</span> <span class="hl nowrap">Resultados para medir.</span></p>
+    <div class="intro-cta">
+      <a class="btn btn--primary" href="/contacto/?motivo=diagnostico#form-contacto" data-track="cta_contact" data-track-label="planes-hero">Agendá una llamada <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost" href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hola, vi los planes en el sitio y quiero hablar con ustedes')}`} target="_blank" rel="noopener noreferrer" data-track="cta_whatsapp" data-track-label="planes-hero">Hablar por WhatsApp</a>
+    </div>
+  </section>
+
+  <div class="container plans-head">
+    <h2 class="h3">Cuatro planes, según el resultado que <em>buscás</em></h2>
+    <p class="small muted">Cada plan se cotiza en una llamada.</p>
+  </div>
+
+  <section class="plans container" aria-label="Comparación de planes">
+    <!-- Escritorio: tabla comparativa -->
+    <div class="table-wrap">
+      <table>
+        <colgroup>
+          <col class="c-label" />
+          {PLANS.map((p) => <col class:list={[p.featured && 'is-featured']} />)}
+        </colgroup>
+        <thead>
+          <tr>
+            <td class="corner"></td>
+            {PLANS.map((p) => (
+              <th scope="col" class:list={['ph', p.featured && 'ph--featured']}>
+                <span class="ph-top">
+                  <span class="label num">{p.n}</span>
+                  {p.featured && <span class="badge">El más elegido</span>}
+                </span>
+                <span class="ph-name">{p.name}</span>
+                <span class="ph-res">{p.result}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        {PLAN_GROUPS.map((g) => (
+          <tbody>
+            <tr class="grp"><th scope="rowgroup" colspan={PLANS.length + 1}><span class="label">{g.group}</span></th></tr>
+            {g.rows.map((r) => (
+              <tr>
+                <th scope="row">{r.label}</th>
+                {r.values.map((v, i) => (
+                  <td class:list={[PLANS[i].featured && 'is-featured']}>
+                    {v === true ? <><span class="tick" aria-hidden="true"></span><span class="visually-hidden">Incluido</span></>
+                      : v === false ? <><span class="dash" aria-hidden="true">—</span><span class="visually-hidden">No incluido</span></>
+                      : <span class="val">{v}</span>}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        ))}
+        <tfoot>
+          <tr>
+            <th scope="row" class="label">Inversión</th>
+            {PLANS.map((p) => <td class:list={[p.featured && 'is-featured']}>Se cotiza en una llamada</td>)}
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- Celular y tablet: mismo contenido, un plan por bloque -->
+    <ol class="stack" role="list">
+      {PLANS.map((p, i) => (
+        <li class:list={['pc', p.featured && 'pc--featured']}>
+          <div class="pc-head">
+            <span class="ph-top">
+              <span class="label num">{p.n} / 0{PLANS.length}</span>
+              {p.featured && <span class="badge">El más elegido</span>}
+            </span>
+            <h2 class="ph-name">{p.name}</h2>
+            <p class="ph-res">{p.result}</p>
+          </div>
+          <ul class="pc-list" role="list">
+            {PLAN_GROUPS.flatMap((g) => g.rows).filter((r) => r.values[i] !== false).map((r) => (
+              <li><span>{r.label}{typeof r.values[i] === 'string' && <>: <strong>{r.values[i]}</strong></>}</span></li>
+            ))}
+          </ul>
+          <p class="label pc-foot">Se cotiza en una llamada</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="mods-wrap container" aria-labelledby="t-modulos">
+    <div class="mods">
+      <h2 class="label label--fg" id="t-modulos">Módulos que se suman a cualquier plan</h2>
+      <ul role="list">
+        {MODULES.map((m) => <li><span class="label num">{m.n}</span>{m.name}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand
+    title="¿No sabés cuál te <em>sirve?</em>"
+    text="Te hacemos un diagnóstico de tu presencia digital sin cargo y te decimos por dónde empezar."
+    cta="Pedí tu diagnóstico sin cargo"
+    href="/contacto/?motivo=diagnostico#form-contacto"
+    label="Diagnóstico"
+    trackLabel="planes-diagnostico"
+  />
+</Base>
+
+<style>
+  .intro { padding-block: clamp(2.5rem, 2rem + 4vw, 6rem) clamp(2rem, 1.5rem + 2vw, 3.5rem); display: grid; gap: var(--s-5); }
+  .intro { padding-bottom: clamp(3rem, 2rem + 4vw, 6rem); }
+  .intro h1 { max-width: 12ch; }
+  .tagline { font-size: clamp(1.25rem, 1.05rem + .9vw, 1.75rem); font-weight: 600; letter-spacing: -0.015em; color: var(--ink); }
+  .tagline .hl { color: var(--blue); }
+  .intro-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--s-2); }
+  .plans-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; padding-top: 16px; margin-bottom: var(--s-6); background: linear-gradient(var(--line), var(--line)) no-repeat center top / calc(100% - 2 * var(--gutter)) 1px; }
+  .plans-head em { font-style: normal; color: var(--blue); }
+
+  .plans { padding-bottom: var(--section); }
+
+  /* — Tabla — */
+  .table-wrap { position: relative; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9375rem; }
+  col.c-label { width: 24%; }
+  col.is-featured { background: color-mix(in srgb, var(--blue) 5%, transparent); }
+  th, td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tbody th[scope='row'], tfoot th { padding-left: 0; font-weight: 600; }
+
+  .corner { border-bottom: 1px solid var(--ink); }
+  .ph { vertical-align: top; padding-top: 22px; padding-bottom: 22px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); font-weight: 400; }
+  .ph--featured { background: var(--ink); color: #fff; border-top-color: var(--blue); --fg-muted: var(--muted-on-dark); }
+  .ph-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 26px; }
+  .ph-name { display: block; margin-top: 10px; font-size: var(--fs-h4); font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; }
+  .ph-res { display: block; margin-top: 8px; font-size: .9375rem; font-weight: 500; line-height: 1.4; color: var(--fg-muted); }
+  .ph--featured .ph-res { color: #d4dbe6; }
+  .badge {
+    display: inline-flex; align-items: center; min-height: 24px; padding: .15em .7em; border-radius: 999px;
+    background: var(--blue); color: #fff; font-size: .6875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  }
+
+  .grp th { padding: 26px 0 8px; border-bottom: 1px solid var(--line-strong); }
+  .grp th .label { color: var(--ink); }
+  td { font-weight: 600; }
+  .tick { display: inline-block; width: 12px; height: 8px; background: var(--blue); clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%); }
+  .dash { color: var(--line-strong); }
+  tfoot th, tfoot td { border-bottom: 0; border-top: 1px solid var(--ink); padding-top: 18px; }
+  tfoot td { font-size: .8125rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+
+  /* — Bloques (celular/tablet) — */
+  .stack { display: none; gap: var(--s-5); margin: 0; }
+  .pc { border: 1px solid var(--line-strong); border-top: 2px solid var(--ink); background: var(--white); }
+  .pc-head { padding: 20px 20px 18px; display: grid; gap: 4px; }
+  .pc--featured .pc-head { background: var(--ink); color: #fff; --fg-muted: var(--muted-on-dark); }
+  .pc--featured { border-top-color: var(--blue); }
+  .pc--featured .ph-res { color: #d4dbe6; }
+  .pc-head .ph-name { margin-top: 8px; }
+  .pc-list { margin: 0; padding: 4px 20px; }
+  .pc-list li { padding: 11px 0; border-bottom: 1px solid var(--line); font-weight: 600; font-size: .9375rem; display: flex; gap: 10px; align-items: baseline; }
+  .pc-list li::before { content: ''; flex: none; width: 10px; height: 7px; background: var(--blue); clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%); }
+  .pc-list strong { font-weight: 750; }
+  .pc-foot { padding: 14px 20px 18px; }
+
+  @media (max-width: 899px) {
+    .table-wrap { display: none; }
+    .stack { display: grid; }
+  }
+  @media (min-width: 640px) and (max-width: 899px) { .stack { grid-template-columns: 1fr 1fr; } }
+
+  /* — Módulos — */
+  .mods-wrap { padding-bottom: var(--section); }
+  .mods { display: grid; gap: var(--s-4); padding-top: 16px; border-top: 1px solid var(--ink); }
+  .mods ul { display: grid; gap: 0; margin: 0; }
+  .mods li { display: flex; gap: 14px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); font-weight: 700; font-size: var(--fs-h4); letter-spacing: -0.01em; }
+  @media (min-width: 900px) {
+    .mods { grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); align-items: start; }
+    .mods h2 { grid-column: 1 / span 3; padding-top: 18px; }
+    .mods ul { grid-column: 4 / -1; grid-template-columns: repeat(3, 1fr); column-gap: var(--gap); }
+  }
+</style>

@@ -23,6 +23,7 @@ export const SITE = {
 export const NAV = [
   { label: 'Proyectos', href: '/proyectos/' },
   { label: 'Servicios', href: '/servicios/' },
+  { label: 'Planes', href: '/planes/' },
   { label: 'Contenidos', href: '/servicios/produccion-de-contenidos/' },
   { label: 'Nosotros', href: '/nosotros/' },
 ];
